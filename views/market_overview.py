@@ -26,12 +26,18 @@ from utils.data_fetcher import (
 # ── Helper chart builders ─────────────────────────────────────────────────────
 
 def _sparkline(values: list, color: str = "#00D4AA") -> go.Figure:
+    if color.startswith("#") and len(color) == 7:
+        fillcolor = f"rgba({int(color[1:3], 16)},{int(color[3:5], 16)},{int(color[5:7], 16)},0.15)"
+    elif "rgb" in color:
+        fillcolor = color.replace(")", ",0.15)").replace("rgb", "rgba")
+    else:
+        fillcolor = color
+
     fig = go.Figure(go.Scatter(
         y=values, mode="lines",
         line=dict(color=color, width=2),
         fill="tozeroy",
-        fillcolor=color.replace(")", ",0.15)").replace("rgb", "rgba")
-                 if "rgb" in color else color + "26",
+        fillcolor=fillcolor,
     ))
     fig.update_layout(
         margin=dict(l=0, r=0, t=0, b=0),
